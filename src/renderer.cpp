@@ -6,7 +6,10 @@
 namespace lr {
 Renderer::Renderer(int w,int h):image(h,w,CV_8UC3),width(w),height(h),depth(w*h) {}
 void Renderer::begin(float yaw,bool top) {
-    image.setTo(cv::Scalar(23,19,16));
+    for(int y=0;y<height;++y) {
+        float t=1.f-float(y)/height;
+        image.row(y).setTo(cv::Scalar(30+18*t,21+14*t,13+7*t));
+    }
     std::fill(depth.begin(),depth.end(),std::numeric_limits<float>::infinity());
     eye=top?V3(0,22,.001f):V3(19*std::sin(yaw),17,19*std::cos(yaw));
     const V3 target(0,0,0), forward=(target-eye).normalized();
@@ -18,7 +21,7 @@ void Renderer::begin(float yaw,bool top) {
     Eigen::Matrix4f projection=Eigen::Matrix4f::Zero();
     const float aspect=float(width)/height;
     if(top) {
-        const float half=6.3f;
+        const float half=5.95f;
         projection(0,0)=1/(half*aspect);projection(1,1)=1/half;
         projection(2,2)=-2.f/79.9f;projection(2,3)=-80.1f/79.9f;projection(3,3)=1;
     } else {
